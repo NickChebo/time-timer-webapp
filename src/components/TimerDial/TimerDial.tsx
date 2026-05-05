@@ -11,6 +11,7 @@ interface TimerDialProps {
   onSet: (value: number) => void
   mode?: TimerMode
   previewMinutes?: number
+  hoursRemaining?: number
 }
 
 const CX = 50
@@ -33,6 +34,7 @@ export function TimerDial({
   onSet,
   mode = 'timer',
   previewMinutes,
+  hoursRemaining,
 }: TimerDialProps) {
   const isPreview = mode === 'alarm-preview'
 
@@ -40,11 +42,13 @@ export function TimerDial({
 
   const angle = valueToAngle(displayValue)
 
+  const isCCW = state.direction === 'countup'
+
   const handleDrag = useCallback(
     (rawAngle: number) => {
-      onSet(angleToValue(rawAngle))
+      onSet(angleToValue(isCCW ? (360 - rawAngle + 360) % 360 : rawAngle))
     },
-    [onSet]
+    [onSet, isCCW]
   )
 
   // eslint-disable-next-line @typescript-eslint/no-empty-function
@@ -56,8 +60,8 @@ export function TimerDial({
     onDragEnd: isPreview ? noopDrag : onDragEnd,
   })
 
-  const piePath = describePie(CX, CY, DISK_R, 0, angle)
-  const knob = polarToCartesian(CX, CY, DISK_R, angle)
+  const piePath = describePie(CX, CY, DISK_R, 0, angle, isCCW)
+  const knob = polarToCartesian(CX, CY, DISK_R, isCCW ? -angle : angle)
 
   return (
     <svg
@@ -100,16 +104,39 @@ export function TimerDial({
         strokeWidth="0.6"
       />
 
-      {/* time label */}
-      <text
-        x={CX}
-        y={CY + 1.5}
-        textAnchor="middle"
-        dominantBaseline="middle"
-        className={styles.timeText}
-      >
-        {formatTime(state.value)}
-      </text>
+      {/* center label — two lines in alarm mode when hours remain */}
+      {isPreview && hoursRemaining !== undefined && hoursRemaining > 0 ? (
+        <>
+          <text
+            x={CX}
+            y={CY - 3}
+            textAnchor="middle"
+            dominantBaseline="middle"
+            className={styles.timeText}
+          >
+            {formatTime(displayValue)}
+          </text>
+          <text
+            x={CX}
+            y={CY + 5}
+            textAnchor="middle"
+            dominantBaseline="middle"
+            className={styles.hoursText}
+          >
+            +{hoursRemaining}h
+          </text>
+        </>
+      ) : (
+        <text
+          x={CX}
+          y={CY + 1.5}
+          textAnchor="middle"
+          dominantBaseline="middle"
+          className={styles.timeText}
+        >
+          {formatTime(displayValue)}
+        </text>
+      )}
 
       {/* drag knob — sits on outer edge, hidden in preview mode */}
       {!isPreview && <circle cx={knob.x} cy={knob.y} r={KNOB_R} className={styles.knob} />}

@@ -1,0 +1,64 @@
+.sidebar {
+  width: 0;
+  flex-shrink: 0;
+  overflow: hidden;
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--sidebar-border);
+  display: flex;
+  flex-direction: column;
+  transition: width var(--transition-sidebar);
+  height: 100%;
+}
+
+.sidebar.open {
+  width: var(--sidebar-width);
+}
+
+@media (max-width: 768px) {
+  .sidebar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 9;
+    height: 100%;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.5);
+  }
+}
+
+/* Inner list maintains full width so content is revealed, not squished */
+.pieList {
+  width: var(--sidebar-width);
+  min-width: var(--sidebar-width);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 14px;
+  gap: 14px;
+  overflow-y: auto;
+  flex: 1;
+  scrollbar-width: thin;
+  scrollbar-color: var(--sidebar-border) transparent;
+}
+
+.pieList::-webkit-scrollbar {
+  width: 4px;
+}
+
+.pieList::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.pieList::-webkit-scrollbar-thumb {
+  background: var(--sidebar-border);
+  border-radius: 2px;
+}
+
+/* Each pie fills the padded container width, keeping a square aspect ratio */
+.pie {
+  width: 100%;
+  aspect-ratio: 1;
+  display: block;
+  flex-shrink: 0;
+  filter: drop-shadow(0 4px 20px rgba(0, 0, 0, 0.5));
+}
